@@ -1,3 +1,4 @@
+/* ── destinasi.css ── */
 /* ── RESET ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -934,3 +935,10 @@ body {
 /* ── Jarak panel (identik dengan globalRangePanel) ── */
 #globalJarakPanel { display: block; }
 #globalJarakPanel:not(.open) { max-height: 0; padding-top: 0; padding-bottom: 0; }
+/* ── Filter jarak & batas 5 destinasi terbaru ── */
+.dest-card.jarak-hidden,
+.dest-card.lama-hidden { display: none; }
+.view-all-card.hidden-view-all { display: none; }
+
+.admin-badge[href] { cursor: pointer; transition: background .2s; }
+.admin-badge[href]:hover { background: #5f93a0; }

@@ -1,3 +1,6 @@
+/* destinasi.js
+   Perubahan: cek admin memakai rpc('is_admin') dari Supabase (bukan lagi email/metadata di kode). */
+
 /* ══════════════════════════════════════ SUPABASE SETUP ══════════════════════════════════════ */
 const SUPABASE_URL      = "https://fvyjlwwurapxbddakdpq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2eWpsd3d1cmFweGJkZGFrZHBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwNjkxMjUsImV4cCI6MjA5NDY0NTEyNX0.76JVhpxtplY4B0dY7VhBmh2XP_Mzooi84yPA6-vNtb0";
@@ -98,7 +101,6 @@ function applyGlobalRange() {
     card.classList.toggle('range-hidden', cost < min || cost > max);
   });
   document.querySelectorAll('.category-section').forEach(sec => {
-    // ✅ BENAR
     const visible = sec.querySelectorAll('.dest-card:not(.range-hidden):not(.jarak-hidden)').length > 0;
     sec.classList.toggle('hidden', !visible);
   });
@@ -338,15 +340,6 @@ async function loadSectionReviews(section) {
   }).join('');
 }
 
-/* ══════════════════════════════════════ DEST CARD CLICK ══════════════════════════════════════ */
-document.querySelectorAll('.dest-card').forEach(card => {
-  card.addEventListener('click', (e) => {
-    if (e.target.closest('.admin-card-actions') || e.target.closest('.fav-btn')) return;
-    const id = card.dataset.id;
-    if (id) window.location.href = `detaildestinasi.html?id=${id}`;
-  });
-});
-
 /* ══════════════════════════════════════ WISHLIST ══════════════════════════════════════ */
 let wishlistIds = [];
 
@@ -422,40 +415,56 @@ document.querySelectorAll('.view-all-card').forEach(card => {
 });
 
 /* ══════════════════════════════════════ AUTO-FILTER FROM URL PARAMS ══════════════════════════════════════ */
+let _budgetURL = null;
 (function applyDiscoveryFilters() {
   const params   = new URLSearchParams(window.location.search);
-  const budget   = params.get('budget');
   const kategori = params.get('kategori');
-  if (!budget && !kategori) return;
+  _budgetURL     = params.get('budget');
   const kategoriMap = {
     'Wisata Alam':'nature','Kuliner Lokal':'culinary',
     'Sejarah & Budaya':'cultural','Tempat Santai':'cozy',
-    'Hidden Gems':'all','Spot Foto Keren':'all'
+    'Hidden Gems':'all','Spot Foto Keren':'nature'
   };
   if (kategori && kategoriMap[kategori] && kategoriMap[kategori] !== 'all') {
     const tf = kategoriMap[kategori];
     filterChips.forEach(c => c.classList.toggle('active', c.dataset.filter === tf));
     sections.forEach(s => s.classList.toggle('hidden', s.dataset.category !== tf));
   }
-  if (budget) {
-    let min = 0, max = Infinity;
-    if (budget.includes('+')) { min = parseInt(budget); }
-    else { const p = budget.split('-'); min = parseInt(p[0]); max = parseInt(p[1]); }
-    document.querySelectorAll('.dest-card').forEach(card => {
-      const cost = parseInt(card.dataset.cost) || 0;
-      card.classList.toggle('range-hidden', cost < min || cost > max);
-    });
-    sections.forEach(sec => {
-      const vis = sec.querySelectorAll('.dest-card:not(.range-hidden)').length > 0;
-      if (!vis) sec.classList.add('hidden');
-    });
-  }
 })();
 
+// Dijalankan SETELAH kartu dimuat dari Supabase (sebelumnya kartu belum ada saat filter dipasang)
+function terapkanBudgetURL() {
+  if (!_budgetURL) return;
+  let min = 0, max = Infinity;
+  if (_budgetURL.includes('+')) { min = parseInt(_budgetURL); }
+  else { const p = _budgetURL.split('-'); min = parseInt(p[0]); max = parseInt(p[1]); }
+  document.querySelectorAll('.dest-card:not(.view-all-card)').forEach(card => {
+    const cost = parseInt(card.dataset.cost) || 0;
+    card.classList.toggle('range-hidden', cost < min || cost > max);
+  });
+  let adaTampil = false;
+  document.querySelectorAll('.category-section').forEach(sec => {
+    const vis = sec.querySelectorAll('.dest-card:not(.view-all-card):not(.range-hidden)').length > 0;
+    if (vis && !sec.classList.contains('hidden')) adaTampil = true;
+    if (!vis) sec.classList.add('hidden');
+  });
+  if (!adaTampil) showToast('Tidak ada destinasi di rentang harga itu.', '');
+}
+
 /* ══════════════════════════════════════ AUTH ══════════════════════════════════════ */
-let currentUser   = null;
-let isAdmin       = false;
-const ADMIN_EMAIL = 'admin@kisahanda.co';
+let currentUser = null;
+let isAdmin     = false;
+
+/* Satu-satunya sumber kebenaran admin: fungsi public.is_admin() di Supabase
+   (sama dengan yang dipakai admin.html dan detaildestinasi.js). */
+async function checkIsAdmin() {
+  try {
+    const { data, error } = await supabaseClient.rpc('is_admin');
+    return !error && data === true;
+  } catch (_) {
+    return false;
+  }
+}
 
 /* ── Helper: reset semua state & UI ke kondisi guest ── */
 function _resetToGuest() {
@@ -485,7 +494,7 @@ async function checkAuth() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session?.user) {
     currentUser = session.user;
-    isAdmin     = currentUser.email === ADMIN_EMAIL || currentUser.user_metadata?.role === 'admin';
+    isAdmin     = await checkIsAdmin();
     await renderAuthUI();
     await initWishlist();
   } else {
@@ -564,7 +573,6 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 });
 
 /* ── Auth state change listener ── */
-// SESUDAH
 supabaseClient.auth.onAuthStateChange(async (event, session) => {
   if (event === 'SIGNED_OUT') {
     _resetToGuest();
@@ -575,7 +583,6 @@ supabaseClient.auth.onAuthStateChange(async (event, session) => {
   // onAuthStateChange hanya untuk update UI ringan saja
 });
 
-/* ══════════════════════════════════════ SYNC KARTU DARI SUPABASE ══════════════════════════════════════ */
 /* ══════════════════════════════════════
    LOAD DESTINATIONS FROM SUPABASE (menggantikan hardcoded cards)
 ══════════════════════════════════════ */
@@ -583,21 +590,23 @@ let _loadingDestinations = false;
 async function loadDestinationsFromDB() {
   if (_loadingDestinations) return;   // ← guard
   _loadingDestinations = true;
-  const { data, error } = await supabaseClient
+    const { data, error } = await supabaseClient
     .from('destinations')
-    .select('id, name, category, cost, img_url, distance')
-    .order('name', { ascending: true });
+    .select('id, name, category, cost, img_url, distance, created_at')
+    .order('created_at', { ascending: false });
 
   if (error || !data) {
     console.error('Gagal load destinations:', error?.message);
+    _loadingDestinations = false;   // ← supaya bisa dicoba lagi
     return;
   }
 
-  // Kosongkan semua grid dulu (hapus hardcoded cards, tapi jaga .view-all-card)
+  // Kosongkan semua grid dulu (hapus kartu lama, tapi jaga .view-all-card)
   document.querySelectorAll('.dest-grid').forEach(grid => {
     grid.querySelectorAll('.dest-card:not(.view-all-card)').forEach(c => c.remove());
   });
 
+  // injectCard sudah memasang listener klik kartu & wishlist
   data.forEach(dest => {
     injectCard({
       id       : dest.id,
@@ -608,15 +617,7 @@ async function loadDestinationsFromDB() {
       distance : dest.distance ?? '',
     });
   });
-
-  // Re-attach card click listeners
-  document.querySelectorAll('.dest-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.admin-card-actions') || e.target.closest('.fav-btn')) return;
-      const id = card.dataset.id;
-      if (id) window.location.href = `detaildestinasi.html?id=${id}`;
-    });
-  });
+batasiTerbaru();
 
   // Tampilkan admin controls kalau sudah login sebagai admin
   if (isAdmin) showAdminControls();
@@ -680,7 +681,7 @@ async function doLogin() {
   btn.disabled = false; btn.textContent = 'Masuk';
   if (error) { setModalMsg(msg, 'Login gagal: ' + (error.message || 'Periksa email & password'), 'error'); return; }
   currentUser = data.user;
-  isAdmin     = currentUser.email === ADMIN_EMAIL || currentUser.user_metadata?.role === 'admin';
+  isAdmin     = await checkIsAdmin();
   closeAuthModal();
   await renderAuthUI();
   await initWishlist();
@@ -703,7 +704,7 @@ async function doRegister() {
   btn.disabled = true; btn.textContent = 'Mendaftar...';
   const { data, error } = await supabaseClient.auth.signUp({
     email, password: pwd,
-    options: { data: { full_name: name, username: username || null, role: 'user' } }
+    options: { data: { full_name: name, username: username || null } }
   });
   btn.disabled = false; btn.textContent = 'Buat Akun';
   if (error) { setModalMsg(msg, 'Daftar gagal: ' + error.message, 'error'); return; }
@@ -870,6 +871,8 @@ async function deleteCard(e, id) {
   const { error } = await supabaseClient.from('destinations').delete().eq('id', id);
   if (error) { showToast('Gagal menghapus: ' + error.message, 'error'); return; }
   document.querySelector(`.dest-card[data-id="${id}"]`)?.remove();
+  terapkanBudgetURL();
+  batasiTerbaru();
   showToast('Destinasi dihapus.', '');
 }
 
@@ -879,19 +882,19 @@ function injectCard({ id, name, category, cost, img, distance = '' }) {
   if (!grid) return;
   const costFmt = cost ? `Rp ${cost.toLocaleString('id-ID')}` : 'Gratis';
   const html = `
-    <div class="dest-card" data-id="${id}" data-category="${category}" data-cost="${cost}" data-distance="${distance}">
+    <div class="dest-card" data-id="${escapeHTML(id)}" data-category="${category}" data-cost="${cost}" data-distance="${distance}">
       <div class="dest-img-wrap">
         <img src="${escapeHTML(img)}" alt="${escapeHTML(name)}"
           onerror="this.src='https://placehold.co/200x140/ccc/fff?text=${encodeURIComponent(name)}'" />
-        <button class="fav-btn wishlist-btn" data-id="${id}" aria-label="Wishlist">
+        <button class="fav-btn wishlist-btn" data-id="${escapeHTML(id)}" aria-label="Wishlist">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
           </svg>
         </button>
         ${isAdmin ? `
         <div class="admin-card-actions">
-          <button class="admin-edit-btn" onclick="openEditModal(event,'${id}')">✏️</button>
-          <button class="admin-del-btn" onclick="deleteCard(event,'${id}')">🗑️</button>
+          <button class="admin-edit-btn" onclick="openEditModal(event,'${escapeHTML(id)}')">✏️</button>
+          <button class="admin-del-btn" onclick="deleteCard(event,'${escapeHTML(id)}')">🗑️</button>
         </div>` : ''}
       </div>
       <div class="dest-label">${escapeHTML(name)}</div>
@@ -902,10 +905,10 @@ function injectCard({ id, name, category, cost, img, distance = '' }) {
     ? viewAll.insertAdjacentHTML('beforebegin', html)
     : grid.insertAdjacentHTML('beforeend', html);
 
-  const newCard = grid.querySelector(`.dest-card[data-id="${id}"]`);
+  const newCard = grid.querySelector(`.dest-card[data-id="${CSS.escape(id)}"]`);
   newCard?.addEventListener('click', (e) => {
     if (e.target.closest('.admin-card-actions') || e.target.closest('.fav-btn')) return;
-    window.location.href = `detaildestinasi.html?id=${id}`;
+    window.location.href = `detaildestinasi.html?id=${encodeURIComponent(id)}`;
   });
   newCard?.querySelector('.wishlist-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -957,6 +960,30 @@ function mbnToggleRange(type) {
     mbnJarak?.classList.toggle('active', !isOpen);
   }
 }
+/* ══════════ BATASI 5 DESTINASI TERBARU ══════════ */
+const MAKS_TERBARU = 5;
 
+function batasiTerbaru() {
+  const aktif = document.querySelector('.filter-chip.active')?.dataset.filter || 'all';
+
+  document.querySelectorAll('.category-section').forEach(sec => {
+    const tampilSemua = aktif === sec.dataset.category;
+    let jumlah = 0;
+
+    // View All hanya muncul di kategori "Semua"
+    sec.querySelector('.view-all-card')?.classList.toggle('hidden-view-all', aktif !== 'all');
+
+    sec.querySelectorAll('.dest-card:not(.view-all-card)').forEach(card => {
+      const tersaring = card.classList.contains('range-hidden') ||
+                        card.classList.contains('jarak-hidden');
+      if (!tersaring) jumlah++;
+      card.classList.toggle('lama-hidden', !tampilSemua && jumlah > MAKS_TERBARU);
+    });
+  });
+}
+
+// Hitung ulang setelah chip, View All, atau slider dipakai
+document.addEventListener('click', batasiTerbaru);
+document.addEventListener('input', batasiTerbaru);
 /* ══════════════════════════════════════ INIT ══════════════════════════════════════ */
 checkAuth();

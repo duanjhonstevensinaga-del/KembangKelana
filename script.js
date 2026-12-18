@@ -1,3 +1,4 @@
+// script.js
 gsap.registerPlugin(SplitText);
 
 const navToggle     = document.getElementById("navToggle");
@@ -127,24 +128,7 @@ function switchTab(tabName) {
 // ── DATA DESTINASI BANDUNG ──
 // ══════════════════════════════════════════════════════════
 
-const destinasiBandung = [
-    { nama: "Museum Sribaduga",     kategori: ["Cultural"],   deskripsi: "Museum di Bandung yang memamerkan berbagai koleksi benda bersejarah, seni, dan warisan budaya masyarakat Jawa Barat" },
-    { nama: "Saung Angklung Udjo",  kategori: ["Cultural"],   deskripsi: "Pusat pelestarian budaya Sunda di Bandung yang terkenal dengan pertunjukan musik angklung interaktif dan workshop kerajinan bambu" },
-    { nama: "The Great Asia Africa",kategori: ["Cultural"],   deskripsi: "Taman wisata di Lembang yang menghadirkan miniatur arsitektur, budaya, dan kuliner khas dari berbagai negara di Asia dan Afrika" },
-    { nama: "Deli Bakes",           kategori: ["Cozy"],       deskripsi: "Kafe dan toko roti estetik di Bandung yang terkenal dengan berbagai pilihan kue premium, pastry, serta suasana tempatnya yang nyaman untuk bersantai" },
-    { nama: "Sudut Pandang Cafe",   kategori: ["Cozy"],       deskripsi: "Kafe populer di kawasan Punclut dengan arsitektur modern unik yang menawarkan pemandangan alam Bandung serta ruang instalasi seni interaktif" },
-    { nama: "Nara Park",            kategori: ["Cozy"],       deskripsi: "Kawasan kuliner outdoor di Bandung yang menggabungkan beberapa restoran dan kafe dalam satu area taman hijau luas yang ramah keluarga" },
-    { nama: "Peach Of Cake",        kategori: ["Cozy"],       deskripsi: "Toko kue dan kafe estetik di Bandung yang terkenal dengan spesialisasi cake berdesain cantik, bernuansa pastel, serta suasana tempatnya yang instagramable" },
-    { nama: "Orchid Forest",        kategori: ["Cozy"],       deskripsi: "Taman wisata alam di tengah hutan pinus Lembang yang mengoleksi ratusan jenis anggrek serta menawarkan wahana jembatan gantung dan lampu estetik di malam hari" },
-    { nama: "Situ Patenggang",      kategori: ["Nature"],     deskripsi: "Danau alam eksotis di Ciwidey yang dikelilingi hamparan kebun teh hijau, terkenal dengan kisah romantis Batu Cinta dan Pulau Asmara" },
-    { nama: "Kawah Putih",          kategori: ["Nature"],     deskripsi: "Danau kawah vulkanik eksotis di Ciwidey dengan air berwarna putih kehijauan yang unik serta dikelilingi suasana hutan mati yang magis" },
-    { nama: "Gunung Putri",         kategori: ["Nature"],     deskripsi: "Bukit tempat berkemah yang populer di Lembang, menawarkan pemandangan matahari terbit yang indah serta panorama lampu kota Bandung di malam hari" },
-    { nama: "Ranca Upas",           kategori: ["Nature"],     deskripsi: "Kawasan wisata alam dan berkemah di Ciwidey yang terkenal dengan penangkaran rusa, pemandian air panas, serta suasana alamnya yang sejuk" },
-    { nama: "Taman Hutan Raya",     kategori: ["Nature"],     deskripsi: "Kawasan konservasi alam dan hutan raya di Bandung yang memiliki jalur trekking sejuk, air terjun, serta situs bersejarah Goa Jepang dan Goa Belanda" },
-    { nama: "Warung Nasi Ibu Imas", kategori: ["Culinary"],   deskripsi: "Rumah makan Sunda legendaris di Bandung yang terkenal dengan sambal dadak super pedas, karedok, dan beragam pilihan lauk khas yang menggugah selera" },
-    { nama: "Geger Kalong Girang",  kategori: ["Culinary"],   deskripsi: "Kawasan kuliner di dekat kampus UPI Bandung yang berburu aneka jajanan pasar, camilan tradisional, hingga makanan berat dengan harga ramah kantong mahasiswa" },
-    { nama: "Kampung Kecil",        kategori: ["Culinary"],   deskripsi: "Restoran keluarga dengan konsep saung tradisional Sunda di atas kolam air yang menyajikan aneka hidangan khas Nusantara dalam suasana pedesaan yang asri" },
-];
+let destinasiBandung = [];   // diisi dari Supabase (lihat loadDestinasiBandung di bawah)
 
 // ══════════════════════════════════════════════════════════
 // ── EKSPLORE TAB ──
@@ -294,7 +278,8 @@ function renderDropdownByCategory(activeCategories) {
 }
 
 function openGoogleMaps(destinasiNama) {
-    const encoded = encodeURIComponent(destinasiNama + ", Bandung, Jawa Barat, Indonesia");
+    const dest = destinasiBandung.find(d => d.nama === destinasiNama);
+    const encoded = encodeURIComponent(dest?.mapsQuery || (destinasiNama + ", Bandung, Jawa Barat, Indonesia"));
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             (pos) => {
@@ -398,85 +383,108 @@ if (discLocationInput) {
     discLocationInput.parentElement.appendChild(discDropdown);
 }
 
-discPickSelect?.addEventListener("change", () => {
-    const val = discPickSelect.value;
-    discoveryState.picks = val ? [val] : [];
-    if (!discoveryState.location && val) {
-        const kat = picksMap[val]?.kategori;
-        const rekom = kat ? destinasiBandung.filter(d => d.kategori.includes(kat)) : destinasiBandung;
-        if (rekom.length) renderDiscDropdownByKat(rekom);
+// ── FILTER DISCOVERY+ (kategori + budget, data dari Supabase) ──
+const cocokBudget = (cost, val) => {
+    if (!val) return true;
+    const c = Number(cost) || 0;
+    if (val.endsWith("+")) return c >= parseInt(val);
+    const [a, b] = val.split("-").map(Number);
+    return c >= a && c <= b;
+};
+const cocokPick = (d, pick) => {
+    const kat = pick ? picksMap[pick]?.kategori : null;
+    return !kat || d.kategori.includes(kat);
+};
+const hargaRp = n => n ? "Rp " + new Intl.NumberFormat("id-ID").format(n) : "Gratis";
+
+function filterDisc(query = "") {
+    const q = query.toLowerCase().trim();
+    return destinasiBandung.filter(d =>
+        cocokPick(d, discPickSelect.value) &&
+        cocokBudget(d.cost, discCostSelect.value) &&
+        (!q || d.nama.toLowerCase().includes(q)));
+}
+
+// Tampilkan jumlah destinasi di tiap pilihan; pilihan yang kosong dinonaktifkan
+function segarkanOpsiDiscovery() {
+    if (!discPickSelect || !discCostSelect || !destinasiBandung.length) return;
+    const pick = discPickSelect.value, cost = discCostSelect.value;
+    const hitung = (p, c) => destinasiBandung.filter(d => cocokPick(d, p) && cocokBudget(d.cost, c)).length;
+    [...discCostSelect.options].filter(o => o.value).forEach(o => {
+        o.dataset.base ||= o.textContent;
+        const n = hitung(pick, o.value);
+        o.textContent = `${o.dataset.base} (${n})`;
+        o.disabled = n === 0 && o.value !== cost;
+    });
+    [...discPickSelect.options].filter(o => o.value).forEach(o => {
+        o.dataset.base ||= o.textContent;
+        const n = hitung(o.value, cost);
+        o.textContent = `${o.dataset.base} (${n})`;
+        o.disabled = n === 0 && o.value !== pick;
+    });
+}
+
+function pilihDestDisc(dest) {
+    if (!dest) return;
+    discLocationInput.value = dest.nama;
+    discoveryState.location = dest.nama;
+    discoveryState.selectedDest = dest;
+    discDropdown.style.display = "none";
+    if (!discPickSelect.value) autoSetDiscPicks(dest.kategori[0]);
+    segarkanOpsiDiscovery();
+    pulseElement(discLocationInput.parentElement);
+}
+
+function sesudahFilterBerubah() {
+    const d = discoveryState.selectedDest;
+    if (d && !(cocokPick(d, discPickSelect.value) && cocokBudget(d.cost, discCostSelect.value))) {
+        discLocationInput.value = ""; discoveryState.location = ""; discoveryState.selectedDest = null;
     }
-    if (discLocationInput.value.trim()) renderDiscDropdown(discLocationInput.value);
+    segarkanOpsiDiscovery();
+    renderDiscDropdown(discLocationInput?.value || "");
+}
+
+discPickSelect?.addEventListener("change", () => {
+    discoveryState.picks = discPickSelect.value ? [discPickSelect.value] : [];
+    sesudahFilterBerubah();
 });
 
 discCostSelect?.addEventListener("change", () => {
     const valMap = {
-        "0-50000": "Gratis – Rp 50.000",
-        "50000-150000": "Rp 50.000 – 150.000",
-        "150000-300000": "Rp 150.000 – 300.000",
-        "300000+": "Rp 300.000+",
+        "0-50000": "Gratis – Rp 50.000", "50000-150000": "Rp 50.000 – 150.000",
+        "150000-300000": "Rp 150.000 – 300.000", "300000+": "Rp 300.000+",
     };
     discoveryState.costRange = valMap[discCostSelect.value] || "";
+    sesudahFilterBerubah();
 });
 
-function renderDiscDropdown(query) {
-    const q = query.toLowerCase().trim();
-    const activePick = discoveryState.picks[0] || "";
-    const activeKat = activePick ? picksMap[activePick]?.kategori : null;
-    let filtered = destinasiBandung;
-    if (activeKat) filtered = filtered.filter(d => d.kategori.includes(activeKat));
-    if (q) filtered = filtered.filter(d => d.nama.toLowerCase().includes(q));
-    if (!filtered.length) { discDropdown.style.display = "none"; return; }
-    discDropdown.innerHTML = filtered.map(d => `
-        <div class="dropdown-item" data-nama="${d.nama}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background 0.15s;">
-            <div style="font-size:13px;font-weight:700;color:#222225;">${d.nama}</div>
-            <div style="font-size:11px;color:#aaa;margin-top:1px;">${d.deskripsi}</div>
-            <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
-                ${d.kategori.map(k => `<span style="font-size:10px;font-weight:700;background:#e8f5f7;color:#75a9b3;padding:2px 8px;border-radius:10px;">${k}</span>`).join("")}
-            </div>
-        </div>`).join("");
-    discDropdown.querySelectorAll(".dropdown-item").forEach(item => {
-        item.addEventListener("mouseenter", () => item.style.background = "#f7fcfd");
-        item.addEventListener("mouseleave", () => item.style.background = "");
-        item.addEventListener("click", () => {
-            const dest = destinasiBandung.find(d => d.nama === item.dataset.nama);
-            if (!dest) return;
-            discLocationInput.value = dest.nama;
-            discoveryState.location = dest.nama;
-            discoveryState.selectedDest = dest;
-            discDropdown.style.display = "none";
-            autoSetDiscPicks(dest.kategori[0]);
-            pulseElement(discLocationInput.parentElement);
+function renderDiscDropdown(query = "") {
+    if (!discLocationInput) return;
+    const hasil = filterDisc(query);
+    const adaFilter = !!(discPickSelect.value || discCostSelect.value);
+    const judul = adaFilter
+        ? `<div style="padding:7px 14px;font-size:10px;font-weight:800;color:#75a9b3;background:#f7fcfd;border-bottom:1px solid #eee;letter-spacing:0.5px;">DESTINASI SESUAI PILIHANMU (${hasil.length})</div>`
+        : "";
+    if (!hasil.length) {
+        discDropdown.innerHTML = judul + `<div style="padding:14px;font-size:12px;color:#aaa;">Belum ada destinasi yang cocok. Coba ubah pilihanmu.</div>`;
+    } else {
+        discDropdown.innerHTML = judul + hasil.map(d => `
+            <div class="dropdown-item" data-id="${escapeHtmlIdx(d.id)}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background 0.15s;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                    <div style="font-size:13px;font-weight:700;color:#222225;">${escapeHtmlIdx(d.nama)}</div>
+                    <div style="font-size:11px;font-weight:700;color:#1a73e8;white-space:nowrap;">${hargaRp(d.cost)}</div>
+                </div>
+                <div style="font-size:11px;color:#aaa;margin-top:1px;">${escapeHtmlIdx(d.deskripsi)}</div>
+                <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+                    ${d.kategori.map(k => `<span style="font-size:10px;font-weight:700;background:#e8f5f7;color:#75a9b3;padding:2px 8px;border-radius:10px;">${k}</span>`).join("")}
+                </div>
+            </div>`).join("");
+        discDropdown.querySelectorAll(".dropdown-item").forEach(item => {
+            item.addEventListener("mouseenter", () => item.style.background = "#f7fcfd");
+            item.addEventListener("mouseleave", () => item.style.background = "");
+            item.addEventListener("click", () => pilihDestDisc(destinasiBandung.find(d => d.id === item.dataset.id)));
         });
-    });
-    discDropdown.style.display = "block";
-    gsap.fromTo(discDropdown, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" });
-}
-
-function renderDiscDropdownByKat(filtered) {
-    discDropdown.innerHTML = `
-        <div style="padding:7px 14px;font-size:10px;font-weight:800;color:#75a9b3;background:#f7fcfd;border-bottom:1px solid #eee;letter-spacing:0.5px;">
-            DESTINASI REKOMENDASI
-        </div>
-        ${filtered.map(d => `
-            <div class="dropdown-item" data-nama="${d.nama}" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f5f5f5;transition:background 0.15s;">
-                <div style="font-size:13px;font-weight:700;color:#222225;">${d.nama}</div>
-                <div style="font-size:11px;color:#aaa;margin-top:1px;">${d.deskripsi}</div>
-            </div>`).join("")}`;
-    discDropdown.querySelectorAll(".dropdown-item").forEach(item => {
-        item.addEventListener("mouseenter", () => item.style.background = "#f7fcfd");
-        item.addEventListener("mouseleave", () => item.style.background = "");
-        item.addEventListener("click", () => {
-            const dest = destinasiBandung.find(d => d.nama === item.dataset.nama);
-            if (!dest) return;
-            discLocationInput.value = dest.nama;
-            discoveryState.location = dest.nama;
-            discoveryState.selectedDest = dest;
-            discDropdown.style.display = "none";
-            autoSetDiscPicks(dest.kategori[0]);
-            pulseElement(discLocationInput.parentElement);
-        });
-    });
+    }
     discDropdown.style.display = "block";
     gsap.fromTo(discDropdown, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" });
 }
@@ -505,25 +513,20 @@ const discoveryCariBtn = discPanel?.querySelector(".cari-btn");
 discoveryCariBtn?.addEventListener("click", () => {
     const loc = discoveryState.location || discLocationInput?.value.trim();
     const hasPick = discoveryState.picks.length > 0;
-    const hasCost = !!discoveryState.costRange;
+    const budget = discCostSelect?.value || "";
 
-    if (!loc && !hasPick) {
+    if (!loc && !hasPick && !budget) {
         shakeElement(discoveryCariBtn);
-        showTooltip(discLocationInput, "Pilih destinasi atau kategori dulu");
+        showTooltip(discLocationInput, "Pilih destinasi, kategori, atau budget dulu");
         return;
     }
-
+    if (discoveryState.selectedDest?.id) {
+        window.location.href = `detaildestinasi.html?id=${encodeURIComponent(discoveryState.selectedDest.id)}`;
+        return;
+    }
     const params = new URLSearchParams();
-    if (loc) params.set("q", loc);
-    if (hasPick) {
-        const filterKey = picksMap[discoveryState.picks[0]]?.filter || "all";
-        params.set("filter", filterKey);
-        params.set("pick", discoveryState.picks[0]);
-    }
-    if (hasCost) {
-        params.set("budget", costMap[discoveryState.costRange]?.label || "");
-        params.set("costLabel", discoveryState.costRange);
-    }
+    if (hasPick) params.set("kategori", discoveryState.picks[0]);
+    if (budget)  params.set("budget", budget);
     window.location.href = `destinasi.html?${params.toString()}`;
 });
 
@@ -867,36 +870,58 @@ const SUPABASE_URL_INDEX  = "https://fvyjlwwurapxbddakdpq.supabase.co";
 const SUPABASE_ANON_INDEX = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2eWpsd3d1cmFweGJkZGFrZHBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwNjkxMjUsImV4cCI6MjA5NDY0NTEyNX0.76JVhpxtplY4B0dY7VhBmh2XP_Mzooi84yPA6-vNtb0";
 const supabaseIndex = supabase.createClient(SUPABASE_URL_INDEX, SUPABASE_ANON_INDEX);
 
-// FIX: satu deklarasi fungsi ini — tidak duplikat lagi
+// ── DESTINASI DINAMIS DARI SUPABASE ──
+const KAT_LABEL = { nature: "Nature", culinary: "Culinary", cultural: "Cultural", cozy: "Cozy" };
+const bersih = s => String(s ?? "").replace(/[<>"]/g, c => ({ "<": "‹", ">": "›", '"': "”" }[c]));
+const escapeHtmlIdx = s => String(s ?? "").replace(/[&<>'"]/g, t => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[t]));
+
+async function loadDestinasiBandung() {
+    const { data, error } = await supabaseIndex
+        .from("destinations")
+        .select("id, name, category, cost, tagline, description, maps_query")
+        .order("name", { ascending: true });
+    if (error || !data) { console.error("Gagal load destinasi:", error?.message); return; }
+    destinasiBandung = data.map(d => ({
+        id: d.id,
+        cost: d.cost || 0,
+        nama: bersih(d.name),
+        kategori: [KAT_LABEL[d.category] || d.category],
+        deskripsi: bersih((d.tagline || d.description || "").slice(0, 110)),
+        mapsQuery: d.maps_query || "",
+    }));
+}
+const destinasiSiap = loadDestinasiBandung();
+destinasiSiap.then(segarkanOpsiDiscovery);
+
+// ── ULASAN TERBARU ──
 async function loadLatestReviewsForIndex() {
     const container = document.getElementById("latestReviewsIndex");
     if (!container) return;
+    await destinasiSiap;
 
     const { data, error } = await supabaseIndex
-        .from('reviews')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(3);
+        .from("reviews").select("*")
+        .order("created_at", { ascending: false }).limit(3);
+    if (error || !data) return;
 
-    if (!error && data) {
-        if (data.length === 0) {
-            container.innerHTML = "<p style='grid-column:1/-1;text-align:center;color:#999;'>Belum ada ulasan masuk.</p>";
-            return;
-        }
-        container.innerHTML = data.map(r => {
-            const cleanDestName = r.dest_id.replace(/-/g, ' ');
-            return `
-                <div class="index-review-card" style="cursor:pointer;" onclick="window.location.href='detaildestinasi.html?id=${r.dest_id}'">
-                    <div>
-                        <h4>${r.name} <span style="color:#75a9b3;">di ${cleanDestName}</span></h4>
-                        <div style="color:#ffb800;margin-bottom:15px;font-size:12px;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
-                    </div>
-                    <p>"${r.text.length > 120 ? r.text.substring(0, 120) + '...' : r.text}"</p>
-                </div>`;
-        }).join("");
+    if (data.length === 0) {
+        container.innerHTML = "<p style='grid-column:1/-1;text-align:center;color:#999;'>Belum ada ulasan masuk.</p>";
+        return;
     }
+    const namaDest = id => destinasiBandung.find(d => d.id === id)?.nama || String(id).replace(/-/g, " ");
+    container.innerHTML = data.map(r => {
+        const bintang = Math.min(Math.max(Number(r.rating) || 0, 0), 5);
+        const teks = r.text.length > 120 ? r.text.substring(0, 120) + "..." : r.text;
+        return `
+            <div class="index-review-card" style="cursor:pointer;" onclick="window.location.href='detaildestinasi.html?id=${encodeURIComponent(r.dest_id)}'">
+                <div>
+                    <h4>${escapeHtmlIdx(r.name)} <span style="color:#75a9b3;">di ${escapeHtmlIdx(namaDest(r.dest_id))}</span></h4>
+                    <div style="color:#ffb800;margin-bottom:15px;font-size:12px;">${"★".repeat(bintang)}${"☆".repeat(5 - bintang)}</div>
+                </div>
+                <p>"${escapeHtmlIdx(teks)}"</p>
+            </div>`;
+    }).join("");
 }
-
 window.addEventListener("load", loadLatestReviewsForIndex);
 
 // ── INIT ──

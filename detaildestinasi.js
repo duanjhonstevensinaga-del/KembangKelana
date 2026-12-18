@@ -1,4 +1,8 @@
-// ── IMAGE MAP ──
+// detaildestinasi.js
+// Sumber data: Supabase (tabel destinations). Jarak = kolom `distance` yang diisi manual di admin.
+// Ikon pensil → admin.html?edit=<id>, hanya muncul untuk admin (dicek lewat rpc is_admin).
+
+// ── Foto lokal cadangan (dipakai hanya kalau img_url di Supabase kosong) ──
 const DEST_IMAGES = {
     "museum-sribaduga": "Museum Sribaduga.svg",
     "saung-angklung-udjo": "Saung Angklung Udjo.svg",
@@ -18,88 +22,13 @@ const DEST_IMAGES = {
     "peach-of-cake": "Peach of Cake.svg",
     "orchid-forest": "Orchid Forest.svg",
 };
-
-const FALLBACK_IMAGES = {
-    "museum-sribaduga": "https://placehold.co/400x260/8B7355/fff?text=Museum+Sribaduga",
-    "saung-angklung-udjo": "https://placehold.co/400x260/6B8E23/fff?text=Saung+Angklung",
-    "great-asia-africa": "https://placehold.co/400x260/2E8B57/fff?text=Great+Asia+Africa",
-    "situ-patenggang": "https://placehold.co/400x260/4682B4/fff?text=Situ+Patenggang",
-    "gunung-putri": "https://placehold.co/400x260/778899/fff?text=Gunung+Putri",
-    "ranca-upas": "https://placehold.co/400x260/4A7C59/fff?text=Ranca+Upas",
-    "kawah-putih": "https://placehold.co/400x260/87CEEB/333?text=Kawah+Putih",
-    "tebing-keraton": "https://placehold.co/400x260/228B22/fff?text=Tebing+Keraton",
-    "tahura-juanda": "https://placehold.co/400x260/3CB371/fff?text=Tahura+Juanda",
-    "geger-kalong": "https://placehold.co/400x260/5B7A52/fff?text=Geger+Kalong",
-    "warung-sebelah": "https://placehold.co/400x260/B5C9A8/333?text=Warung+Sebelah",
-    "kampung-daun": "https://placehold.co/400x260/556B2F/fff?text=Kampung+Kecil",
-    "sudut-pandang-cafe": "https://placehold.co/400x260/8FA89B/fff?text=Sudut+Pandang",
-    "nara-park": "https://placehold.co/400x260/7CB9A0/fff?text=Nara+Park",
-    "peach-of-cake": "https://placehold.co/400x260/D4936B/fff?text=Peach+Of+Cake",
-    "deli-bakes": "https://placehold.co/400x260/9370DB/fff?text=Deli+Bakes",
-    "orchid-forest": "https://placehold.co/400x260/6A5ACD/fff?text=Orchid+Forest",
-    "dago-dreampark": "https://placehold.co/400x260/708090/fff?text=Dago+Dreampark",
-};
-
-function resolveImage(id) {
-    return DEST_IMAGES[id] || FALLBACK_IMAGES[id] || "https://placehold.co/400x260/ccc/333?text=No+Image";
-}
-
-// ── DATA DESTINASI ──
-const DESTINATIONS = [
-    { id: "museum-sribaduga", name: "Museum Sribaduga", tagline: "Eksplor sisi Cultural kamu yuk!", category: "Cultural", rating: "4.5", distance: "3.2", lat: -6.9218, lng: 107.6066, img: resolveImage("museum-sribaduga"), desc: "Museum Sribaduga adalah museum negeri yang menyimpan koleksi benda-benda bersejarah dan budaya Sunda. Museum ini memiliki ribuan artefak mulai dari masa prasejarah hingga era modern.", mapsQuery: "Museum Sribaduga Bandung" },
-    { id: "saung-angklung-udjo", name: "Saung Angklung Udjo", tagline: "Eksplor sisi Cultural kamu yuk!", category: "Cultural", rating: "4.7", distance: "7.8", lat: -6.8916, lng: 107.6601, img: resolveImage("saung-angklung-udjo"), desc: "Saung Angklung Udjo merupakan destinasi wisata budaya di Bandung yang berfokus pada pelestarian seni dan budaya Sunda, khususnya angklung sebagai alat musik tradisional berbahan bambu.", mapsQuery: "Saung Angklung Udjo Bandung" },
-    { id: "great-asia-africa", name: "The Great Asia Africa", tagline: "Eksplor sisi Cultural kamu yuk!", category: "Cultural", rating: "4.6", distance: "15", lat: -6.8103, lng: 107.6114, img: resolveImage("great-asia-africa"), desc: "The Great Asia Africa adalah kawasan wisata tematik di Lembang yang menghadirkan miniatur budaya dan arsitektur khas berbagai negara di Asia dan Afrika.", mapsQuery: "The Great Asia Africa Lembang Bandung" },
-    { id: "situ-patenggang", name: "Situ Patenggang", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.6", distance: "49", lat: -7.1646, lng: 107.3969, img: resolveImage("situ-patenggang"), desc: "Situ Patenggang adalah danau indah yang terletak di kawasan perkebunan teh Ciwidey. Terdapat Batu Cinta yang dipercaya legenda sebagai simbol kesetiaan, dan perahu yang bisa disewa untuk mengelilingi danau.", mapsQuery: "Situ Patenggang Ciwidey Bandung" },
-    { id: "gunung-putri", name: "Gunung Putri", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.3", distance: "25", lat: -6.8021, lng: 107.6328, img: resolveImage("gunung-putri"), desc: "Gunung Putri Lembang menawarkan pemandangan panorama kota Bandung dari ketinggian. Trekking ringan melalui jalur hutan pinus menuju puncak menjadi aktivitas favorit para pengunjung.", mapsQuery: "Gunung Putri Lembang Bandung" },
-    { id: "ranca-upas", name: "Ranca Upas", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.4", distance: "51", lat: -7.1762, lng: 107.3843, img: resolveImage("ranca-upas"), desc: "Ranca Upas adalah bumi perkemahan dan kawasan wisata alam di Ciwidey. Pengunjung dapat melihat rusa, berendam di kolam air panas, dan menikmati suasana kabut pagi yang dramatis.", mapsQuery: "Ranca Upas Ciwidey Bandung" },
-    { id: "kawah-putih", name: "Kawah Putih", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.8", distance: "46", lat: -7.1662, lng: 107.4020, img: resolveImage("kawah-putih"), desc: "Kawah Putih adalah danau kawah vulkanik dengan air berwarna putih kehijauan akibat kandungan belerang. Dikelilingi tebing berbatu dan suasana berkabut yang misterius namun memukau.", mapsQuery: "Kawah Putih Ciwidey Bandung" },
-    { id: "tebing-keraton", name: "Tebing Keraton", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.4", distance: "12", lat: -6.8598, lng: 107.6498, img: resolveImage("tebing-keraton"), desc: "Tebing Keraton menawarkan panorama hutan pinus dan lembah yang luar biasa. Saat pagi hari, pengunjung dapat menyaksikan lautan awan yang menyelimuti lembah.", mapsQuery: "Tebing Keraton Bandung" },
-    { id: "tahura-juanda", name: "Taman Hutan Raya Juanda", tagline: "Eksplor keindahan alam Bandung!", category: "Nature", rating: "4.3", distance: "9", lat: -6.8638, lng: 107.6370, img: resolveImage("tahura-juanda"), desc: "Taman Hutan Raya Ir. H. Djuanda menawarkan trekking, bersepeda, dan menjelajahi goa peninggalan Jepang. Dilalui aliran Sungai Cikapundung dan memiliki Curug Dago serta Curug Omas.", mapsQuery: "Taman Hutan Raya Juanda Bandung" },
-    { id: "geger-kalong", name: "Geger Kalong Girang", tagline: "Eksplor kuliner khas Bandung!", category: "Culinary", rating: "4.3", distance: "8", lat: -6.8701, lng: 107.5778, img: resolveImage("geger-kalong"), desc: "Geger Kalong Girang adalah kawasan kuliner yang ramai di dekat kampus UPI Bandung, terkenal sebagai surga berburu aneka jajanan pasar, camilan tradisional, hingga makanan berat khas Sunda dengan harga mahasiswa.", mapsQuery: "Geger Kalong Girang Bandung" },
-    { id: "warung-sebelah", name: "Warung Sebelah", tagline: "Eksplor kuliner khas Bandung!", category: "Culinary", rating: "4.2", distance: "4", lat: -6.9175, lng: 107.6191, img: resolveImage("warung-sebelah"), desc: "Warung Sebelah adalah konsep warung makan modern yang menggabungkan cita rasa masakan rumahan dengan penyajian estetik dan kekinian. Suasana santai dan harga bersahabat.", mapsQuery: "Warung Sebelah Bandung" },
-    { id: "kampung-daun", name: "Kampung Kecil", tagline: "Eksplor kuliner khas Bandung!", category: "Culinary", rating: "4.6", distance: "14", lat: -6.8268, lng: 107.5961, img: resolveImage("kampung-daun"), desc: "Kampung Kecil menghadirkan restoran keluarga berkonsep saung tradisional Sunda yang asri di atas kolam air besar, menyajikan aneka hidangan khas Nusantara cita rasa otentik.", mapsQuery: "Kampung Kecil Bandung" },
-    { id: "deli-bakes", name: "Deli Bakes", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.4", distance: "3.5", lat: -6.9095, lng: 107.6138, img: resolveImage("deli-bakes"), desc: "Deli Bakes adalah salah satu bakehouse dan kafe estetik bernuansa minimalis modern yang menyajikan aneka pastry segar, dessert manis, serta aneka kopi yang ramah di lidah pecinta nongkrong.", mapsQuery: "Deli Bakes Bandung" },
-    { id: "sudut-pandang-cafe", name: "Sudut Pandang Cafe", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.4", distance: "11", lat: -6.8198, lng: 107.6079, img: resolveImage("sudut-pandang-cafe"), desc: "Sudut Pandang Cafe adalah kafe modern terbuka dengan pemandangan alam Lembang sebagai latar belakang. Sangat populer di kalangan anak muda sebagai spot foto estetik.", mapsQuery: "Sudut Pandang Cafe Lembang Bandung" },
-    { id: "nara-park", name: "Nara Park", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.5", distance: "13", lat: -6.8344, lng: 107.5904, img: resolveImage("nara-park"), desc: "Nara Park adalah kawasan kuliner outdoor terpadu di Bandung yang menggabungkan beberapa restoran dan kafe dalam satu area taman hijau luas bernuansa asri dan sangat ramah keluarga.", mapsQuery: "Nara Park Bandung" },
-    { id: "peach-of-cake", name: "Peach Of Cake", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.3", distance: "5", lat: -6.9143, lng: 107.6322, img: resolveImage("peach-of-cake"), desc: "Peach Of Cake adalah kafe kue dan patisserie dengan dekorasi pastel yang manis dan pilihan kue buatan sendiri berdesain cantik. Tempatnya sangat instagramable dan cozy untuk bersantai.", mapsQuery: "Peach Of Cake Bandung" },
-    { id: "dago-dreampark", name: "Dago Dreampark", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.3", distance: "10", lat: -6.8512, lng: 107.6250, img: resolveImage("dago-dreampark"), desc: "Dago Dreampark adalah kawasan wisata di atas bukit Dago yang menawarkan taman bermain, spot foto ekstrem yang ikonik, kafe sejuk, dan pemandangan panorama alam Bandung.", mapsQuery: "Dago Dreampark Bandung" },
-    { id: "orchid-forest", name: "Orchid Forest Cikole", tagline: "Eksplor tempat cozy di Bandung!", category: "Cozy", rating: "4.5", distance: "20", lat: -6.7930, lng: 107.6225, img: resolveImage("orchid-forest"), desc: "Orchid Forest Cikole menggabungkan keindahan hutan pinus Lembang dengan penangkaran ratusan jenis tanaman anggrek. Wahana jembatan gantung dan lampu estetiknya memberi nuansa magis di malam hari.", mapsQuery: "Orchid Forest Cikole Lembang Bandung" },
-];
+const NO_IMAGE = "https://placehold.co/400x260/ccc/333?text=No+Image";
+const resolveImage = id => DEST_IMAGES[id] || NO_IMAGE;
 
 // ── SUPABASE CONFIG ──
 const SUPABASE_URL = "https://fvyjlwwurapxbddakdpq.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2eWpsd3d1cmFweGJkZGFrZHBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwNjkxMjUsImV4cCI6MjA5NDY0NTEyNX0.76JVhpxtplY4B0dY7VhBmh2XP_Mzooi84yPA6-vNtb0";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// ── AUTH ──
-const ADMIN_EMAIL_DETAIL = 'admin@kisahanda.co';
-
-async function initDetailAuth() {
-    // Cek flag logout
-    const hasLogoutFlag = localStorage.getItem('kisahanda_logout') ||
-        new URLSearchParams(location.search).get('logout');
-    if (hasLogoutFlag) {
-        localStorage.removeItem('kisahanda_logout');
-        Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('sb-') || k.includes('supabase') || k.includes('kisahanda')) localStorage.removeItem(k);
-        });
-        try { await supabaseClient.auth.signOut({ scope: 'global' }); } catch (_) { }
-        history.replaceState(null, '', location.pathname + (location.search.replace(/[?&]logout=1/, '') || ''));
-        return;
-    }
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session?.user) return;
-    const user = session.user;
-    const isAdminUser = user.email === ADMIN_EMAIL_DETAIL || user.user_metadata?.role === 'admin';
-    const bar = document.getElementById('authBar');
-    const email = document.getElementById('authBarEmail');
-    const badge = document.getElementById('authBarBadge');
-    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
-    if (bar) bar.style.display = 'flex';
-    if (email) email.textContent = name;
-    if (badge) badge.style.display = isAdminUser ? 'inline-flex' : 'none';
-}
-initDetailAuth();
 
 // ── HELPERS ──
 function getParam(key) {
@@ -114,13 +43,6 @@ function showToast(msg) {
     setTimeout(() => t.classList.remove("show"), 2400);
 }
 
-function bindImageFallback(imgEl, id) {
-    imgEl.addEventListener("error", function onErr() {
-        imgEl.removeEventListener("error", onErr);
-        imgEl.src = FALLBACK_IMAGES[id] || "https://placehold.co/400x260/ccc/333?text=No+Image";
-    });
-}
-
 function escapeHTML(str) {
     if (!str) return "";
     return String(str).replace(/[&<>'"]/g, t => (
@@ -128,85 +50,87 @@ function escapeHTML(str) {
     ));
 }
 
-// ── HAVERSINE DISTANCE (km) ──
-function haversineKm(lat1, lng1, lat2, lng2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLng = (lng2 - lng1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) ** 2
-        + Math.cos(lat1 * Math.PI / 180)
-        * Math.cos(lat2 * Math.PI / 180)
-        * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+const labelKm = v => (v === null || v === undefined || v === "" ? "—" : v + " km");
+const currentDestId = getParam("id") || "saung-angklung-udjo";
 
-function formatKm(km) {
-    return km < 1 ? (km * 1000).toFixed(0) + " m"
-        : km < 10 ? km.toFixed(1) + " km"
-            : Math.round(km) + " km";
-}
+// ── AUTH: bar admin + ikon edit ──
+async function initDetailAuth() {
+    // Sisa flag logout dari versi lama
+    const hasLogoutFlag = localStorage.getItem('kisahanda_logout') ||
+        new URLSearchParams(location.search).get('logout');
+    if (hasLogoutFlag) {
+        localStorage.removeItem('kisahanda_logout');
+        Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('sb-') || k.includes('supabase') || k.includes('kisahanda')) localStorage.removeItem(k);
+        });
+        try { await supabaseClient.auth.signOut({ scope: 'global' }); } catch (_) { }
+        history.replaceState(null, '', location.pathname + (location.search.replace(/[?&]logout=1/, '') || ''));
+        return;
+    }
 
-// ── GEOLOCATION → update chip jarak ──
-function initGeolocation(dest) {
-    const chip = document.getElementById("destDistance");
-    if (!navigator.geolocation || !dest.lat || !dest.lng) return;
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session?.user) return;
+    const user = session.user;
 
-    chip.textContent = "📍 Mendeteksi...";
-
-    navigator.geolocation.getCurrentPosition(
-        pos => {
-            const d = haversineKm(pos.coords.latitude, pos.coords.longitude, dest.lat, dest.lng);
-            chip.textContent = "📍 " + formatKm(d);
-
-            // update juga di kartu "other" yang sudah ter-render
-            document.querySelectorAll(".other-card[data-id]").forEach(card => {
-                const otherId = card.getAttribute("data-id");
-                const other = DESTINATIONS.find(x => x.id === otherId);
-                if (!other || !other.lat) return;
-                const od = haversineKm(pos.coords.latitude, pos.coords.longitude, other.lat, other.lng);
-                const infoP = card.querySelector(".other-dist");
-                if (infoP) infoP.textContent = other.category + " · " + formatKm(od);
-            });
-        },
-        _err => {
-            // fallback ke data statis jika ditolak
-            chip.textContent = "📍 " + dest.distance + " km";
-        },
-        { timeout: 8000, maximumAge: 60000 }
-    );
-}
-
-// ── LOAD DETAIL DESTINASI (Supabase-first, fallback ke hardcoded) ──
-async function loadDetail() {
-    const id = getParam("id") || "saung-angklung-udjo";
-
-    // Coba ambil dari Supabase dulu
-    let dest = null;
+    // Satu-satunya sumber kebenaran: fungsi is_admin() di Supabase
+    let isAdminUser = false;
     try {
-        const { data, error } = await supabaseClient
-            .from("destinations")
-            .select("*")
-            .eq("id", id)
-            .single();
-        if (!error && data) {
-            dest = {
-                id: data.id,
-                name: data.name,
-                tagline: data.tagline || "",
-                category: data.category,
-                rating: data.rating || "0.0",
-                distance: data.distance || "0",
-                lat: data.lat,
-                lng: data.lng,
-                img: data.img_url || resolveImage(id),
-                desc: data.description || "",
-                mapsQuery: data.maps_query || data.name + " Bandung",
-            };
-        }
+        const { data } = await supabaseClient.rpc('is_admin');
+        isAdminUser = data === true;
     } catch (_) { }
 
-    // Fallback ke data hardcoded jika Supabase gagal / data belum ada
-    if (!dest) dest = DESTINATIONS.find(d => d.id === id) || DESTINATIONS[1];
+    const bar = document.getElementById('authBar');
+    const email = document.getElementById('authBarEmail');
+    const badge = document.getElementById('authBarBadge');
+    const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+    if (bar) bar.style.display = 'flex';
+    if (email) email.textContent = name;
+    if (badge) badge.style.display = isAdminUser ? 'inline-flex' : 'none';
+
+    if (isAdminUser) {
+        ['navEditLink', 'editDestLink'].forEach(elId => {
+            const a = document.getElementById(elId);
+            if (a) {
+                a.href = 'admin.html?edit=' + encodeURIComponent(currentDestId);
+                a.style.visibility = 'visible';
+            }
+        });
+    }
+}
+initDetailAuth();
+
+// ── LOAD DETAIL DESTINASI (Supabase) ──
+async function loadDetail() {
+    const id = currentDestId;
+
+    const { data, error } = await supabaseClient
+        .from("destinations")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (error || !data) {
+        document.getElementById("navTitle").textContent = "Destinasi tidak ditemukan";
+        document.getElementById("destName").textContent = "Destinasi tidak ditemukan";
+        document.getElementById("destTagline").textContent = "Data belum ada atau sudah dihapus.";
+        document.getElementById("destCategory").textContent = "—";
+        document.getElementById("destRating").textContent = "⭐ —";
+        document.getElementById("destDistance").textContent = "📍 —";
+        document.getElementById("destDesc").textContent = "";
+        return;
+    }
+
+    const dest = {
+        id: data.id,
+        name: data.name,
+        tagline: data.tagline || "",
+        category: data.category,
+        rating: data.rating ?? "0.0",
+        distance: data.distance,
+        img: data.img_url || resolveImage(id),
+        desc: data.description || "",
+        mapsQuery: data.maps_query || data.name + " Bandung",
+    };
 
     document.title = dest.name + " \u2014 Kisah Anda";
     document.getElementById("navTitle").textContent = dest.name;
@@ -214,60 +138,45 @@ async function loadDetail() {
     document.getElementById("destTagline").textContent = dest.tagline;
     document.getElementById("destCategory").textContent = dest.category;
     document.getElementById("destRating").textContent = "\u2B50 " + dest.rating;
-    document.getElementById("destDistance").textContent = "\uD83D\uDCCD " + dest.distance + " km";
-    initGeolocation(dest);
+    document.getElementById("destDistance").textContent = "\uD83D\uDCCD " + labelKm(dest.distance);
     document.getElementById("destDesc").textContent = dest.desc;
 
     const mainImg = document.getElementById("destImg");
     mainImg.src = dest.img;
     mainImg.alt = dest.name;
-    bindImageFallback(mainImg, dest.id);
+    mainImg.addEventListener("error", function onErr() {
+        mainImg.removeEventListener("error", onErr);
+        mainImg.src = NO_IMAGE;
+    });
 
     document.getElementById("btnLocation").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(dest.mapsQuery);
     document.getElementById("btnInfo").href = "https://www.google.com/search?q=" + encodeURIComponent(dest.name + " Bandung wisata");
 
-    // Destinasi Lainnya - coba dari Supabase, fallback hardcoded
-    let others = [];
-    try {
-        const { data } = await supabaseClient
-            .from("destinations")
-            .select("id, name, category, distance, img_url")
-            .neq("id", id)
-            .limit(20);
-        if (data && data.length > 0) {
-            others = data
-                .sort(() => 0.5 - Math.random())
-                .slice(0, 3)
-                .map(d => ({
-                    id: d.id,
-                    name: d.name,
-                    category: d.category,
-                    distance: d.distance || 0,
-                    img: d.img_url || resolveImage(d.id),
-                }));
-        }
-    } catch (_) { }
-
-    if (others.length === 0) {
-        others = DESTINATIONS
-            .filter(d => d.id !== dest.id)
-            .sort(() => 0.5 - Math.random())
-            .slice(0, 3);
-    }
-
-    document.getElementById("otherGrid").innerHTML = others.map(d =>
-        '<a class="other-card" href="detaildestinasi.html?id=' + d.id + '" data-id="' + d.id + '">' +
-        '<img src="' + d.img + '" alt="' + escapeHTML(d.name) + '" ' +
-        'onerror="this.src=\'' + (FALLBACK_IMAGES[d.id] || "https://placehold.co/200x140/ccc/333?text=No+Image") + '\'" />' +
-        '<div class="other-card-info"><h4>' + escapeHTML(d.name) + '</h4>' +
-        '<p class="other-dist">' + escapeHTML(d.category) + ' \u00B7 \uD83D\uDCCD ' + d.distance + ' km</p>' +
-        '</div></a>'
-    ).join("");
+    loadOthers(id);
 }
 
+// ── DESTINASI LAINNYA (Supabase) ──
+async function loadOthers(id) {
+    const grid = document.getElementById("otherGrid");
+    const { data } = await supabaseClient
+        .from("destinations")
+        .select("id, name, category, distance, img_url")
+        .neq("id", id)
+        .limit(20);
+
+    const others = (data || []).sort(() => 0.5 - Math.random()).slice(0, 3);
+    grid.innerHTML = others.map(d => {
+        const img = d.img_url || resolveImage(d.id);
+        return '<a class="other-card" href="detaildestinasi.html?id=' + encodeURIComponent(d.id) + '">' +
+            '<img src="' + escapeHTML(img) + '" alt="' + escapeHTML(d.name) + '" ' +
+            'onerror="this.onerror=null;this.src=\'' + NO_IMAGE + '\'" />' +
+            '<div class="other-card-info"><h4>' + escapeHTML(d.name) + '</h4>' +
+            '<p class="other-dist">' + escapeHTML(d.category) + ' \u00B7 \uD83D\uDCCD ' + escapeHTML(labelKm(d.distance)) + '</p>' +
+            '</div></a>';
+    }).join("");
+}
 
 // ── REVIEWS ──
-const currentDestId = getParam("id") || "default-slug";
 let selectedRatingInput = 0;
 
 async function loadDestinationReviews() {
@@ -310,6 +219,7 @@ async function loadDestinationReviews() {
                     <span class="review-item-stars">${filledStars}</span>
                 </div>
                 <p class="reviewer-text">"${escapeHTML(rev.text)}"</p>
+                ${fotoHTML(rev.photo_urls)}
                 <div class="review-item-date">${dateFormatted}</div>
             </div>
         `;
@@ -330,7 +240,7 @@ function updateOverviewStats(avg, count) {
             : "☆☆☆☆☆";
     }
 
-    // ── Sinkronkan chip rating di detail card ──
+    // Sinkronkan chip rating di kartu detail
     const ratingChip = document.getElementById("destRating");
     if (ratingChip && count > 0) {
         ratingChip.textContent = "⭐ " + avg;
@@ -372,7 +282,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCancelReview = document.getElementById("btnCancelReview");
     const starContainer = document.getElementById("ratingInputStars");
 
-    btnToggleForm?.addEventListener("click", () => {
+        btnToggleForm?.addEventListener("click", async () => {
+        if (!(await perluLogin())) return;
         reviewForm.classList.remove("hidden");
         reviewForm.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -396,59 +307,199 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // ── SUBMIT ULASAN KE SUPABASE ──
+        // ── SUBMIT ULASAN KE SUPABASE (wajib login, bisa dengan foto) ──
     reviewForm?.addEventListener("submit", async e => {
         e.preventDefault();
+        const user = await perluLogin();
+        if (!user) return;
 
         const reviewerName = document.getElementById("reviewName").value.trim();
         const reviewerText = document.getElementById("reviewText").value.trim();
-
         if (!reviewerName) { showToast("Masukkan nama kamu dulu ya!"); return; }
         if (selectedRatingInput === 0) { showToast("Pilih rating bintang dulu ya!"); return; }
         if (!reviewerText) { showToast("Ceritakan pengalamanmu dulu!"); return; }
 
         const btnSubmit = document.getElementById("btnSubmitReview");
         btnSubmit.disabled = true;
-        btnSubmit.textContent = "Mengirim...";
-
-        const { error } = await supabaseClient
-            .from("reviews")
-            .insert([{
-                dest_id: currentDestId,
-                name: reviewerName,
-                rating: selectedRatingInput,
-                text: reviewerText,
+        try {
+            const urls = [];
+            for (let n = 0; n < fotoDipilih.length; n++) {
+                btnSubmit.textContent = `Mengunggah foto ${n + 1}/${fotoDipilih.length}...`;
+                urls.push(await unggahFoto(fotoDipilih[n], user.id, n));
+            }
+            btnSubmit.textContent = "Mengirim...";
+            const { error } = await supabaseClient.from("reviews").insert([{
+                dest_id: currentDestId, name: reviewerName, rating: selectedRatingInput,
+                text: reviewerText, photo_urls: urls, user_id: user.id,
             }]);
-
-        btnSubmit.disabled = false;
-        btnSubmit.textContent = "Kirim Ulasan";
-
-        if (error) {
-            console.error("Gagal mengirim ulasan:", error);
-            showToast("❌ Gagal mengirim. Coba lagi.");
+            if (error) throw error;
+        } catch (err) {
+            console.error("Gagal mengirim ulasan:", err);
+            showToast("❌ Gagal mengirim: " + (err.message || "coba lagi"));
+            btnSubmit.disabled = false; btnSubmit.textContent = "Kirim Ulasan";
             return;
         }
-
+        btnSubmit.disabled = false; btnSubmit.textContent = "Kirim Ulasan";
         reviewForm.classList.add("hidden");
         reviewForm.reset();
-        resetInputStars();
+        resetInputStars(); resetFoto();
         showToast("✨ Ulasan kamu berhasil dikirim!");
         loadDestinationReviews();
     });
 });
+
 /* ══════════════════════════════════════
    LOGOUT HANDLER
-   (sama seperti destinasi.js agar admin bisa keluar dari halaman detail)
 ══════════════════════════════════════ */
 document.body.addEventListener('click', async (e) => {
     if (!e.target.closest('#btnLogout')) return;
-    try { await supabaseClient.auth.signOut({ scope: 'global' }); } catch (_) {
-        console.log("error")
-    }
+    try { await supabaseClient.auth.signOut({ scope: 'global' }); } catch (_) { }
     Object.keys(localStorage).forEach(k => {
         if (k.startsWith('sb-') || k.includes('supabase') || k.includes('kisahanda')) localStorage.removeItem(k);
     });
     sessionStorage.clear();
     showToast('Berhasil keluar. Sampai jumpa! 👋');
-    setTimeout(() => { location.href = location.pathname + '?logout=1'; }, 900);
+    setTimeout(() => { location.href = location.pathname + location.search; }, 900);
 });
+
+/* ══════════════════════════════════════
+   LOGIN + FOTO ULASAN
+══════════════════════════════════════ */
+const MAKS_FOTO = 3, MAKS_MB = 10;
+let fotoDipilih = [];
+let userUlasan = null;
+
+async function ambilUser() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    userUlasan = session?.user || null;
+    return userUlasan;
+}
+
+async function perluLogin() {
+    const u = await ambilUser();
+    if (u) return u;
+    showToast("Masuk dulu untuk menulis ulasan ya!");
+    if (typeof window.openAuthModal === "function") window.openAuthModal({ tab: "login" });
+    return null;
+}
+
+async function segarkanStatusLogin() {
+    const u = await ambilUser();
+    const btn = document.getElementById("btnToggleForm");
+    if (btn) btn.textContent = u ? "Tulis Ulasan" : "Masuk untuk Menulis Ulasan";
+    const nama = document.getElementById("reviewName");
+    if (u && nama && !nama.value) {
+        nama.value = u.user_metadata?.full_name || u.user_metadata?.name || u.email.split("@")[0];
+    }
+}
+
+// Kecilkan foto (maks 1600px, JPEG) supaya unggahan ringan
+function kecilkanFoto(file) {
+    return new Promise(res => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+            const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(b => { URL.revokeObjectURL(url); res(b || file); }, "image/jpeg", 0.82);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); res(file); };
+        img.src = url;
+    });
+}
+
+async function unggahFoto(file, userId, n) {
+    const blob = await kecilkanFoto(file);
+    const path = `reviews/${currentDestId}/${userId}-${Date.now()}-${n}.jpg`;
+    const { error } = await supabaseClient.storage
+        .from("destinasi-photos").upload(path, blob, { contentType: "image/jpeg" });
+    if (error) throw new Error("Upload foto gagal: " + error.message);
+    return supabaseClient.storage.from("destinasi-photos").getPublicUrl(path).data.publicUrl;
+}
+
+function fotoHTML(urls) {
+    if (!Array.isArray(urls) || !urls.length) return "";
+    return `<div class="rv-foto">${urls.map(u =>
+        `<img src="${escapeHTML(u)}" alt="Foto ulasan" loading="lazy" data-full="${escapeHTML(u)}">`).join("")}</div>`;
+}
+
+function resetFoto() { fotoDipilih = []; gambarPratinjau(); }
+
+function gambarPratinjau() {
+    const daftar = document.getElementById("rfDaftar");
+    const tambah = document.getElementById("rfTambah");
+    if (!daftar) return;
+    daftar.innerHTML = "";
+    fotoDipilih.forEach((f, i) => {
+        const d = document.createElement("div");
+        d.className = "rf-item";
+        const im = document.createElement("img");
+        im.src = URL.createObjectURL(f); im.alt = "Pratinjau foto";
+        im.onload = () => URL.revokeObjectURL(im.src);
+        const x = document.createElement("button");
+        x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Hapus foto");
+        x.onclick = () => { fotoDipilih.splice(i, 1); gambarPratinjau(); };
+        d.append(im, x); daftar.appendChild(d);
+    });
+    if (tambah) tambah.style.display = fotoDipilih.length >= MAKS_FOTO ? "none" : "";
+}
+
+function pasangUIFoto() {
+    const form = document.getElementById("reviewForm");
+    const aksi = form?.querySelector(".form-actions");
+    if (!form || !aksi || document.getElementById("rfInput")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "form-group";
+    wrap.innerHTML = `
+        <label>Foto (opsional, maksimal ${MAKS_FOTO})</label>
+        <div class="rf-daftar" id="rfDaftar"></div>
+        <button type="button" class="rf-tambah" id="rfTambah">📷 Tambah Foto</button>
+        <input type="file" id="rfInput" accept="image/*" multiple hidden>`;
+    form.insertBefore(wrap, aksi);
+    const input = wrap.querySelector("#rfInput");
+    wrap.querySelector("#rfTambah").onclick = () => input.click();
+    input.onchange = () => {
+        for (const f of input.files) {
+            if (!f.type.startsWith("image/")) { showToast("File harus berupa gambar."); continue; }
+            if (f.size > MAKS_MB * 1024 * 1024) { showToast(`Foto maksimal ${MAKS_MB} MB.`); continue; }
+            if (fotoDipilih.length >= MAKS_FOTO) { showToast(`Maksimal ${MAKS_FOTO} foto.`); break; }
+            fotoDipilih.push(f);
+        }
+        input.value = ""; gambarPratinjau();
+    };
+}
+
+// Perbesar foto saat diklik
+document.addEventListener("click", e => {
+    const im = e.target.closest(".rv-foto img");
+    if (!im) return;
+    const lb = document.createElement("div");
+    lb.className = "rv-lightbox";
+    lb.innerHTML = `<img src="${escapeHTML(im.dataset.full)}" alt="Foto ulasan">`;
+    lb.onclick = () => lb.remove();
+    document.body.appendChild(lb);
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelector(".rv-lightbox")?.remove();
+});
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+.rf-daftar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.rf-item{position:relative;width:84px;height:84px}
+.rf-item img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #e0d9cc}
+.rf-item button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border:0;border-radius:50%;background:#c0392b;color:#fff;font-size:12px;cursor:pointer}
+.rf-tambah{padding:8px 16px;border-radius:20px;border:1.5px dashed #c9b99a;background:#f5f0e4;color:#555;font-size:13px;font-weight:600;cursor:pointer}
+.rf-tambah:hover{background:#ece8de}
+.rv-foto{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.rv-foto img{width:96px;height:96px;object-fit:cover;border-radius:10px;cursor:zoom-in;transition:transform .2s}
+.rv-foto img:hover{transform:scale(1.04)}
+.rv-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.rv-lightbox img{max-width:100%;max-height:100%;border-radius:12px}
+</style>`);
+
+document.addEventListener("DOMContentLoaded", () => {
+    pasangUIFoto();
+    segarkanStatusLogin();
+});
+supabaseClient.auth.onAuthStateChange(() => { segarkanStatusLogin(); });

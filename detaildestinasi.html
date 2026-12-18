@@ -1,3 +1,4 @@
+<!-- ── detaildestinasi.html ── -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,12 +11,14 @@
 </head>
 <body>
 
-<!-- ── TOP NAV ── -->
+<!-- ── AUTH BAR ── -->
 <div class="auth-bar" id="authBar" style="display:none">
     <span id="authBarEmail" class="user-email"></span>
-    <span id="authBarBadge" class="admin-badge" style="display:none">Admin</span>
+    <a id="authBarBadge" class="admin-badge" href="admin.html" title="Buka dashboard admin" style="display:none;text-decoration:none">Admin</a>
     <button class="auth-bar-btn logout" id="btnLogout">Keluar</button>
 </div>
+
+<!-- ── TOP NAV ── -->
 <nav class="top-nav">
     <a href="destinasi.html" class="back-btn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -24,12 +27,14 @@
         Kembali
     </a>
     <span class="nav-title" id="navTitle">Detail Destinasi</span>
-    <div class="nav-icon-btn" title="Edit">
+    <!-- Ikon edit: hanya tampil untuk admin yang sudah login (diatur detaildestinasi.js) -->
+    <a class="nav-icon-btn" id="navEditLink" href="admin.html" title="Edit destinasi di dashboard admin"
+       style="visibility:hidden;text-decoration:none;color:inherit">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
         </svg>
-    </div>
+    </a>
 </nav>
 
 <!-- ── MAIN WRAPPER ── -->
@@ -44,19 +49,21 @@
                 <h1 id="destName">—</h1>
                 <div class="detail-tagline" id="destTagline">—</div>
             </div>
-            <div class="edit-icon">
+            <!-- Ikon edit: hanya tampil untuk admin -->
+            <a class="edit-icon" id="editDestLink" href="admin.html" title="Edit destinasi di dashboard admin"
+               style="visibility:hidden;text-decoration:none;color:inherit">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                     <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                 </svg>
-            </div>
+            </a>
         </div>
 
         <!-- Meta chips -->
         <div class="detail-meta">
             <span class="meta-chip category" id="destCategory">—</span>
             <span class="meta-chip rating"   id="destRating">⭐ —</span>
-            <span class="meta-chip"          id="destDistance">📍 — km</span>
+            <span class="meta-chip"          id="destDistance">📍 —</span>
         </div>
 
         <!-- Body: image + description -->
@@ -151,6 +158,9 @@
 <!-- !! Supabase HARUS di-load sebelum detaildestinasi.js !! -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="detaildestinasi.js"></script>
+<script src="auth-modal.js"></script>
+<script src="intro-tour-destinasi.js"></script>
+<script src="visit-tracker.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Admin — Kembang Kelana</title>
+<meta name="robots" content="noindex" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+<!-- LOGIN / PENJAGA -->
+<div id="gate">
+  <form class="gate-box" id="loginForm">
+    <h1>Kembang Kelana</h1>
+    <p id="gateMsg">Masuk dengan akun admin.</p>
+    <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required />
+    <label for="lPass" style="margin-top:10px">Password</label><input id="lPass" type="password" autocomplete="current-password" required />
+    <button class="btn" id="lBtn" style="width:100%;margin-top:16px">Masuk</button>
+    <p style="margin:14px 0 0"><a href="index.html" style="color:var(--teal-d)">Kembali ke situs</a></p>
+  </form>
+</div>
+
+<!-- APLIKASI -->
+<div id="app" class="hide">
+  <aside>
+    <div class="brand">Admin Panel</div>
+    <button class="nav on" data-tab="overview">Ringkasan</button>
+    <button class="nav" data-tab="destinations">Destinasi</button>
+    <button class="nav" data-tab="blog">Blog</button>
+    <button class="nav" data-tab="reviews">Ulasan</button>
+    <button class="nav" data-tab="visitors">Pengunjung</button>
+    <div class="foot"><div id="who"></div><a href="index.html">Lihat situs</a> · <button id="logout">Keluar</button></div>
+  </aside>
+
+  <main>
+    <section id="t-overview">
+      <h2>Ringkasan</h2>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section id="t-destinations" class="hide">
+      <h2>Destinasi</h2>
+      <div class="bar"><input type="search" id="qDest" placeholder="Cari destinasi..." /><span class="sp"></span><button class="btn" id="addDest">Tambah destinasi</button></div>
+      <div class="tbl"><table><thead><tr><th></th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Jarak</th><th></th></tr></thead><tbody id="bDest"></tbody></table></div>
+    </section>
+
+    <section id="t-blog" class="hide">
+      <h2>Blog</h2>
+      <div class="bar"><input type="search" id="qBlog" placeholder="Cari artikel..." /><span class="sp"></span><button class="btn" id="addBlog">Tulis artikel</button></div>
+      <div class="tbl"><table><thead><tr><th></th><th>Judul</th><th>Kategori</th><th>Tayang</th><th></th></tr></thead><tbody id="bBlog"></tbody></table></div>
+    </section>
+
+    <section id="t-reviews" class="hide">
+          <h2>Ulasan</h2>
+          <div class="bar"><input type="search" id="qRev" placeholder="Cari nama, destinasi, atau isi ulasan..." /></div>
+          <div class="tbl"><table><thead><tr><th>Nama</th><th>Destinasi</th><th>Rating</th><th>Ulasan</th><th>Tanggal</th><th></th></tr></thead><tbody id="bRev"></tbody></table></div>
+        </section>
+        <section id="t-visitors" class="hide">
+      <h2>Pengunjung</h2>
+      <div class="stats" id="visStats"></div>
+      <div class="bar">
+        <select id="visRange">
+          <option value="7">7 hari terakhir</option>
+          <option value="30" selected>30 hari terakhir</option>
+          <option value="90">90 hari terakhir</option>
+          <option value="365">1 tahun terakhir</option>
+        </select>
+        <span class="sp"></span>
+        <button class="btn ghost" id="visCsv">Unduh CSV</button>
+      </div>
+      <div class="vis-chart" id="visChart"></div>
+      <small style="color:var(--mut)">Orang yang sama di hari berbeda dihitung per hari. "Halaman dilihat" adalah jumlah halaman yang mereka buka.</small>
+      <div class="tbl"><table><thead><tr><th>Tanggal</th><th>Pengunjung</th><th>Halaman dilihat</th></tr></thead><tbody id="bVis"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<!-- FORM DESTINASI -->
+<dialog id="dlgDest">
+  <form id="fDest" method="dialog">
+    <h3 id="dTitle">Tambah destinasi</h3>
+    <div><label for="dName">Nama *</label><input id="dName" required /></div>
+    <div><label for="dSlug">Slug (ID) *</label><input id="dSlug" required placeholder="contoh: kawah-putih" /></div>
+    <div><label for="dCat">Kategori *</label>
+      <select id="dCat"><option value="nature">Nature</option><option value="culinary">Culinary</option><option value="cultural">Cultural</option><option value="cozy">Cozy</option></select></div>
+    <div><label for="dCost">Harga (Rp, 0 = gratis)</label><input id="dCost" type="number" min="0" value="0" /></div>
+    <div><label for="dRating">Rating (0–5)</label><input id="dRating" type="number" min="0" max="5" step="0.1" /></div>
+    <div><label for="dDist">Jarak (km)</label><input id="dDist" type="number" min="0" step="0.1" /></div>
+    <div><label for="dLat">Latitude</label><input id="dLat" type="number" step="any" /></div>
+    <div><label for="dLng">Longitude</label><input id="dLng" type="number" step="any" /></div>
+    <div class="full"><label for="dTag">Tagline</label><input id="dTag" /></div>
+    <div class="full"><label for="dMaps">Maps query</label><input id="dMaps" placeholder="Kawah Putih Ciwidey Bandung" /></div>
+    <div class="full"><label for="dDesc">Deskripsi</label><textarea id="dDesc" rows="3"></textarea></div>
+    <div class="full"><label for="dFile">Foto</label><input id="dFile" type="file" accept="image/*" /><img id="dPrev" class="prev" alt="" /></div>
+    <div class="msg" id="dMsg"></div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn" id="dSave">Simpan</button></div>
+  </form>
+</dialog>
+
+<!-- FORM BLOG -->
+<dialog id="dlgBlog">
+  <form id="fBlog" method="dialog">
+    <h3 id="bTitleH">Tulis artikel</h3>
+    <div class="full"><label for="bTitle">Judul *</label><input id="bTitle" required /></div>
+    <div><label for="bCat">Kategori</label><select id="bCat"><option value="destinasi">Destinasi</option><option value="kuliner">Kuliner</option><option value="tips">Tips</option></select></div>
+    <div><label for="bDate">Tanggal tayang</label><input id="bDate" type="date" /></div>
+    <div class="full"><label for="bAuthor">Penulis</label><input id="bAuthor" placeholder="Tim Kisah Anda" /></div>
+    <div class="full"><label for="bExcerpt">Ringkasan</label><textarea id="bExcerpt" rows="2"></textarea></div>
+    <div class="full"><label for="bFile">Gambar sampul</label><input id="bFile" type="file" accept="image/*" /><img id="bPrev" class="prev" alt="" /></div>
+    <div class="full"><label for="bContent">Isi artikel (HTML, contoh &lt;p&gt;paragraf&lt;/p&gt;)</label><textarea id="bContent" rows="10"></textarea></div>
+    <div class="msg" id="bMsg"></div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Batal</button><button class="btn" id="bSave">Simpan</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+</body>
+</html>
